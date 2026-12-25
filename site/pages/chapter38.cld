@@ -1,0 +1,59 @@
+title: Chapter 38: Modern Cluster Syntax, Type Inference, Pipelines & UFCS
+author: mohammadzaid/(cluster) <zk-mohammad@proton.me>
+date: 2026-12-25
+layout: chapter
+tags: cluster,syntax,inference,ufcs,pipeline,clpm,bindgen
+===
+
+# Chapter 38: Modern Cluster Syntax, Type Inference, Pipelines & UFCS
+
+Cluster combines Python-like readability with its own signature systems syntax (`fn`, `:=`, `put`, `|>`, `??`, `model`, `0..n`), compiling directly to native machine code via `cl --clil -O3` or `cl --llvm -O3` with zero runtime overhead.
+
+---
+
+## 1. Script Mode & Mutable-by-Default `:=`
+
+Top-level statements run directly without requiring `fn main()` boilerplate, and `:=` locals are mutable by default:
+
+```cluster
+x := 5
+x = x + 1
+put f"x={x}"
+```
+
+Library files (containing only `fn`, `model`, `enum`, `const`, `import`) remain pure reusable modules.
+
+---
+
+## 2. Compile-Time `fn` Type Inference (Zero Runtime Cost)
+
+Omit parameter and return type annotations when obvious from default values, call sites, or `return` expressions. The compiler resolves exact static types (`int`, `float`, `string`, `vector[T]`) at compile time:
+
+```cluster
+fn dbl(x):
+    return x * 2
+
+fn add(a = 10, b = 20):
+    return a + b
+
+fn greet(name):
+    return f"hi {name}"
+
+put f"dbl={dbl(5)} add={add()} greet={greet(\"zaid\")}"
+```
+
+---
+
+## 3. Pipelines (`|>`), UFCS & Pythonic Negative Slicing
+
+- **Left-to-right data pipelines (`|>`):** `5 |> dbl |> inc` evaluates cleanly left-to-right.
+- **Uniform Function Call Syntax (UFCS):** `"  hi  ".str_trim()` and `str_trim("  hi  ")` are interchangeable on any free function.
+- **Negative indexing & open slicing:** `items[-1]`, `s[:-1]`, `s[2:]`, `s[-3:-1]` work natively on both `string` and `vector[T]`.
+- **Null-coalescing (`??`):** `val ?? "fallback"` avoids truthiness traps on `0`, `false`, or `""`.
+
+---
+
+## 4. `clpm` Packages & `cl-bindgen`
+
+- **Tier-1 Pure-Cluster Packages (`cl pkg add`):** `cl-json`, `cl-http`, `cl-crypto`, `cl-toml`, `cl-yaml`, `cl-csv`, `cl-regex`, `cl-numpy`, `cl-dataframe`, `cl-redis`, `cl-sqlite`, `cl-postgres`, `cl-tui`, `cl-tls`, `cl-cli`, `cl-test`, `cl-bindgen`.
+- **Zero-C-Compiler FFI Generation:** `cl-bindgen` (`37 KB` native binary) parses C `.h` headers directly into Cluster `model` and `extern fn` bindings.

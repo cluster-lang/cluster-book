@@ -174,4 +174,12 @@ description: Learn Cluster-lang from the ground up. A high-performance systems l
         <div class="card-num">Chapter 37</div>
         <div class="card-title">Cluster Sandbox Micro-OS, Safe Bounds & Production Stdlib</div>
     </a>
+    <a class="chapter-card" href="chapter38.html">
+        <div class="card-num">Chapter 38</div>
+        <div class="card-title">Modern Cluster Syntax, Type Inference, Pipelines & UFCS</div>
+    </a>
+    <a class="chapter-card" href="chapter39.html">
+        <div class="card-num">Chapter 39</div>
+        <div class="card-title">Real-World Cluster Applications & Benchmarks vs C++ & Python</div>
+    </a>
 </div>
