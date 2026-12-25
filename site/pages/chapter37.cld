@@ -62,7 +62,7 @@ fn main():
     sqlite_exec(db, "CREATE TABLE users(name TEXT)")
     sqlite_exec_param(db, "INSERT INTO users(name) VALUES (?)", "Alice'; DROP TABLE users;--")
     rows := sqlite_query_json(db, "SELECT name FROM users")
-    print(rows)
+    put rows
     sqlite_close(db)
 ```
 
