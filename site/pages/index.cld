@@ -182,4 +182,8 @@ description: Learn Cluster-lang from the ground up. A high-performance systems l
         <div class="card-num">Chapter 39</div>
         <div class="card-title">Real-World Cluster Applications & Benchmarks vs C++ & Python</div>
     </a>
+    <a class="chapter-card" href="chapter40.html">
+        <div class="card-num">Chapter 40</div>
+        <div class="card-title">Shell-Replacement Scripting & Automation</div>
+    </a>
 </div>
