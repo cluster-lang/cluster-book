@@ -1,0 +1,92 @@
+title: Chapter 42: Unique Cluster Abilities (embed_dir, dev, lab, node & Inline Literals)
+author: mohammadzaid/(cluster) <zk-mohammad@proton.me>
+date: 2026-12-27
+layout: chapter
+tags: cluster,embed_dir,vfs,hot-reload,notebook,distributed,parallel,gpu
+===
+
+# Chapter 42: Unique Cluster Abilities (`embed_dir`, `cl dev`, `cl lab`, `cl node`, Inline Literals & `@parallel`/`@gpu`)
+
+Beyond C++-class AOT speed and sub-millisecond hybrid scripting (`cl-interp` + background native cache), Cluster includes **built-in compiler and CLI superpowers** that Rust and C++ do not provide out of the box.
+
+---
+
+## 1. `embed_dir("dir")` — Built-In Binary Virtual Filesystem
+
+Embed an entire folder of templates, static web assets, or configs directly into a single zero-dependency executable:
+
+```cluster
+fn main():
+    files := embed_dir("assets")
+    put f"Embedded {list_size(files)} file(s)"
+    if vfs_exists("greet.txt") == 1:
+        put vfs_get("greet.txt")
+```
+
+At compile time, `cl` packs the directory into generated `vfs_list() -> vector[string]`, `vfs_exists(rel: string) -> int`, and `vfs_get(rel: string) -> string` functions — no external macros or resource scripts required.
+
+---
+
+## 2. First-Class `http"..."` and `sql"..."` Literals
+
+Just as `$"..."` embeds shell pipelines, `http"..."` and `sql"..."` provide inline HTTP requests and SQL queries:
+
+```cluster
+fn main():
+    page := http"GET https://example.com"
+    res := http"POST https://httpbin.org/post | hello=cluster"
+    ans := sql"SELECT 1 + 1"
+    put ans
+```
+
+---
+
+## 3. `@parallel for` and `@gpu for` Loop Directives
+
+Annotate compute loops directly without OpenMP pragmas, `rayon`, or CUDA host/device boilerplate:
+
+```cluster
+fn main():
+    s := 0
+    @parallel for i in 0..100:
+        s = s + i
+    @gpu for j in 0..64:
+        s = s + j
+    put s
+```
+
+---
+
+## 4. `cl dev` — Persistent Process Hot-Swap Runner
+
+Keep long-running servers (`cluster-serve`, `cluster-proxy`, web APIs) running while editing code. `cl dev` compiles and spawns your app, watches the source file, and hot-swaps the running process (`SIGTERM` + respawn) automatically on save:
+
+```bash
+cl dev src/main.cl
+cl dev src/main.cl --once   # Single build + run check
+```
+
+---
+
+## 5. `cl lab` — Zero-Dependency Browser Notebook Server
+
+Run any `.cl` script (including `cluster-data` tables and `plot.cl` SVG charts) and inspect its output in a live browser UI with a **Re-run Cell** button — zero Python or Jupyter required:
+
+```bash
+cl lab analysis.cl --port 8787
+cl lab analysis.cl --once
+```
+
+---
+
+## 6. `cl node` & `cl remote` — Zero-Boilerplate Distributed Execution
+
+Run a lightweight Cluster worker node on any machine and dispatch `.cl` jobs over TCP with token authentication:
+
+```bash
+# On worker machine:
+cl node --port 9090 --token my-secret
+
+# On coordinator machine:
+cl remote 127.0.0.1:9090 job.cl --token my-secret
+```

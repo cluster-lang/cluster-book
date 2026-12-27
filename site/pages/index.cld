@@ -190,4 +190,8 @@ description: Learn Cluster-lang from the ground up. A high-performance systems l
         <div class="card-num">Chapter 41</div>
         <div class="card-title">Pure-Cluster Data Engineering, ML & Cloud (cluster-data)</div>
     </a>
+    <a class="chapter-card" href="chapter42.html">
+        <div class="card-num">Chapter 42</div>
+        <div class="card-title">Unique Cluster Abilities (embed_dir, dev, lab, node & Literals)</div>
+    </a>
 </div>
