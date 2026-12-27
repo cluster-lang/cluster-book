@@ -1,0 +1,46 @@
+title: Chapter 41: Pure-Cluster Data Engineering, ML & Cloud (cluster-data)
+author: mohammadzaid/(cluster) <zk-mohammad@proton.me>
+date: 2026-12-27
+layout: chapter
+tags: cluster,data,numpy,pandas,xlsx,s3,ml,gpu,benchmarks
+===
+
+# Chapter 41: Pure-Cluster Data Engineering, ML & Cloud (`cluster-data`)
+
+`cluster-data` (**8,553 lines** of pure `.cl`, compiling to a **`233.2 KB`** native binary / **`365 KB`** static Linux binary, **`569 KB`** Windows `.exe`, and **`289 KB`** macOS `arm64` binary with **zero external runtime dependencies**) replaces Python's `numpy`, `scipy`, `pandas`, `openpyxl`, `boto3`, `scikit-learn`, and `matplotlib` stack in standalone CLI tools and Cluster applications.
+
+---
+
+## 1. Core Modules
+
+- **`src/ndarray.cl` (NumPy / SciPy):** 1D/2D `NdArray`, strided N-D `NdTensor`, `@` matmul, blocked GEMM, SVD, QR, Cholesky, eigenvalues, `pinv`, `lstsq`, FFT, `correlate_1d`, `kron`, `matrix_power`, NaN-safe stats, and `.npy`/`.npz` I/O.
+- **`src/dataframe.cl` (Pandas / Datetime):** RFC-4180 CSV, TSV, JSON/JSONL, `.cldf` binary format, `O(N+M)` hash joins & group-by, `O(N)` hash-indexed deduplication & `pivot_table`, `melt`, `isin`, `between`, rolling/EWM windows, Markdown/LaTeX/YAML/SQL export, and ISO date math.
+- **`src/xlsx.cl` (OpenPyXL):** Pure-Cluster OOXML `.xlsx` read/write (`sharedStrings.xml`, `styles.xml`, freeze panes, column widths, merged cells, autoFilter), formula evaluator (`SUM`, `AVERAGE`, `MIN`, `MAX`, `COUNT`), `xlsx_diff`, `xlsx_merge_workbooks`, and HTML/CSV/JSON export.
+- **`src/s3.cl` (Boto3 / S3):** Multi-service AWS SigV4 with precomputed HMAC midstates, `std.tls` HTTPS transport, presigned GET/PUT URLs, multipart upload/abort, batch delete, and CORS/tagging/versioning/policy/lifecycle/restore builders.
+- **`src/ml.cl`, `src/nn.cl`, `src/dist.cl`, `src/gpu.cl`, `src/plot.cl`:** `train_test_split`, OLS, Logistic Regression, K-Means, k-NN, GBDT, MLP, F1/ROC-AUC, RMSNorm, RoPE, FlashAttention, SwiGLU, INT8 `q8_0` GEMM, Ring-AllReduce DDP, GPU VRAM kernels with `gpu_vram_release` cleanup and CPU fallback, plus SVG/HTML charts.
+
+---
+
+## 2. CLI Quickstart
+
+```bash
+./bin/cluster-data demo
+./bin/cluster-data gpu-info
+./bin/cluster-data csv-sum sales.csv amount
+./bin/cluster-data csv-xlsx sales.csv sales.xlsx
+./bin/cluster-data report sales.csv city amount report.html
+./bin/cluster-data s3-presign s3.us-east-1.amazonaws.com my-bucket data.csv
+```
+
+---
+
+## 3. Benchmark Results (`cluster-data` vs Python 3 + NumPy)
+
+| Workload | `cluster-data` | Python 3 + NumPy | Speedup / Notes |
+| --- | :---: | :---: | --- |
+| **Binary Footprint (0 deps)** | **`233.2 KB`** | `~80+ MB` | **~350× smaller** |
+| **Cold-Start CLI** | **`0.47 ms`** | `157.93 ms` | **~336× faster** |
+| **CSV 5,000 rows + GroupBy** | **`2.80 ms`** | `3.63 ms` | **1.30× faster** |
+| **`128×128` Matmul + Sort** | **`1.18 ms`** | `2.20 ms` | **1.86× faster** |
+| **XLSX 200-row Roundtrip** | **`0.63 ms`** | `6.63 ms` | **10.5× faster** |
+| **1,000× AWS S3 SigV4 Sign** | **`7.05 ms`** | `26.44 ms` | **3.75× faster** |

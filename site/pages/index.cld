@@ -186,4 +186,8 @@ description: Learn Cluster-lang from the ground up. A high-performance systems l
         <div class="card-num">Chapter 40</div>
         <div class="card-title">Shell-Replacement Scripting & Automation</div>
     </a>
+    <a class="chapter-card" href="chapter41.html">
+        <div class="card-num">Chapter 41</div>
+        <div class="card-title">Pure-Cluster Data Engineering, ML & Cloud (cluster-data)</div>
+    </a>
 </div>
