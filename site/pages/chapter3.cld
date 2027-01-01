@@ -74,6 +74,68 @@ This evaluates to the city name if the path is fully valid, or defaults safely t
 
 ---
 
+## 5. High-Performance `value model` & Contiguous `vector[ValueModel]`
+
+By default, `model` instances are heap-allocated reference objects (allowing nullable references). For data-intensive hot loops (such as analytics pipelines, telemetry records, or game entities), prefixing a model with `value` eliminates per-element heap allocations and stores elements **contiguously inline** inside `vector[T]`:
+
+```python
+value model Transaction:
+    id: int
+    sender: string
+    receiver: string
+    category: string
+    amount: float
+    payload: string
+    checksum: string
+    status: string
+
+fn main() -> int:
+    let mut txs: vector[Transaction] = []
+    txs.push(Transaction(1, "acc_0", "acc_37", "PAYMENT", 10.0, "batch_req_1", "deadbeef", "PENDING"))
+    // Stored inline in contiguous memory — zero per-element heap pointer chasing
+    let mut tx := txs[0]
+    tx.status = "VERIFIED"
+    txs[0] = tx
+    return 0
+```
+
+### When to use `value model` vs `model`
+* **Use `value model`** for flat records stored in large `vector[T]` collections where cache locality and zero-allocation throughput matter.
+* **Use `model`** when you need nullable/shared references (`None`, optional chaining `?.`, or cyclic graphs).
+
+---
+
+## 6. Zero-Allocation Formatting with `StringBuf`
+
+Repeatedly concatenating strings inside a loop (`h = h + char_at(...)`) allocates intermediate strings on every iteration. `StringBuf(initial_capacity)` provides a reusable, mutable byte buffer with fast inline formatting:
+
+```python
+fn format_record(id: int, amount: float, hash_val: int) -> string:
+    sb := StringBuf(64)
+    sb.push_str("acc_")
+    sb.push_int(id)
+    sb.push_byte(58)          // ':'
+    sb.push_float(amount)
+    sb.push_byte(58)          // ':'
+    sb.push_hex32(hash_val)   // 8-char lowercase hex
+    out := sb.to_str()
+    sb.clear()                // reuse capacity on the next iteration
+    return out
+```
+
+### `StringBuf` API
+* `StringBuf(cap: int)` — allocate a buffer with initial capacity `cap`
+* `sb.push_str(s: string)` — append a string
+* `sb.push_byte(b: int)` — append a single ASCII/UTF-8 byte
+* `sb.push_int(n: int)` — append a formatted 64-bit integer
+* `sb.push_float(x: float)` — append a formatted 64-bit float
+* `sb.push_hex32(v: int)` — append a 32-bit value as 8 lowercase hex digits
+* `sb.to_str()` / `sb.str()` — materialize a `string` from the current buffer contents
+* `sb.len()` / `sb.size()` — return current byte length
+* `sb.clear()` — reset length to `0` while keeping the allocated capacity for reuse
+
+---
+
 ### Chapter Navigation
 - [← Chapter 2](/chapter2.html)
 - [Chapter 4 →](/chapter4.html)
